@@ -32,5 +32,8 @@
       }
     ],
     "site": "shadowgoi"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }
