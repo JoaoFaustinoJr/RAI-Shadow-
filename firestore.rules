@@ -11,7 +11,7 @@ service cloud.firestore {
   }
   match /shadow_messages/{id} {
    allow read: if authorized();
-   allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000 && request.resource.data.createdAt == request.time;
+   allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time;
    allow delete: if authorized() && (admin() || resource.data.sender == request.auth.uid);
    allow update: if false;
   }
