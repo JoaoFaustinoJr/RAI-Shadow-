@@ -11,8 +11,8 @@ service cloud.firestore {
   }
   match /shadow_messages/{id} {
    allow read: if authorized();
-   allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt','ttl']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time && (!('ttl' in request.resource.data) || request.resource.data.ttl in [300,3600,86400]);
-   allow delete: if authorized() && (admin() || resource.data.sender == request.auth.uid || ('ttl' in resource.data && request.time >= resource.data.createdAt + duration.value(resource.data.ttl, 's')));
+   allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt','ttl','once']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time && (!('ttl' in request.resource.data) || request.resource.data.ttl in [300,3600,86400]) && (!('once' in request.resource.data) || request.resource.data.once == true);
+   allow delete: if authorized() && (admin() || resource.data.sender == request.auth.uid || ('once' in resource.data && resource.data.once == true) || ('ttl' in resource.data && request.time >= resource.data.createdAt + duration.value(resource.data.ttl, 's')));
    allow update: if authorized() && resource.data.sender != request.auth.uid && !('readAt' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']) && request.resource.data.readAt == request.time;
   }
  }
