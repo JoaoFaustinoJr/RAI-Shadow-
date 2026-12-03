@@ -9,6 +9,12 @@ service cloud.firestore {
    allow create, update: if admin() && request.resource.data.keys().hasOnly(['enabled']) && request.resource.data.enabled is bool;
    allow delete: if admin();
   }
+  match /shadow_invites/{id} {
+   allow create: if admin() && id.matches('[A-Za-z0-9_-]{43}') && request.resource.data.keys().hasOnly(['wrapped','createdAt']) && request.resource.data.wrapped is string && request.resource.data.wrapped.size() <= 256 && request.resource.data.createdAt == request.time;
+   allow get: if admin() || (authorized() && guest() && request.time < resource.data.createdAt + duration.value(15,'m'));
+   allow list, update: if false;
+   allow delete: if admin() || (authorized() && guest() && request.time < resource.data.createdAt + duration.value(15,'m'));
+  }
   match /shadow_messages/{id} {
    allow read: if authorized();
    allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt','ttl','once']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time && (!('ttl' in request.resource.data) || request.resource.data.ttl in [300,3600,86400]) && (!('once' in request.resource.data) || request.resource.data.once == true);
