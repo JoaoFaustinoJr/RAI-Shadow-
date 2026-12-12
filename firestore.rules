@@ -15,6 +15,12 @@ service cloud.firestore {
    allow list, update: if false;
    allow delete: if admin() || (authorized() && guest() && request.time < resource.data.createdAt + duration.value(15,'m'));
   }
+  match /shadow_presence/{uid} {
+   allow get: if authorized() && uid in ['BHEorkZQ6mbS7NCBMDFz5SUkA7H2','FhkxbjO164MLCawy5pf3y7jfV9h1'];
+   allow create, update: if authorized() && uid == request.auth.uid && request.resource.data.keys().hasOnly(['active','seenAt']) && request.resource.data.active is bool && request.resource.data.seenAt == request.time;
+   allow delete: if authorized() && uid == request.auth.uid;
+   allow list: if false;
+  }
   match /shadow_messages/{id} {
    allow read: if authorized();
    allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt','ttl','once']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time && (!('ttl' in request.resource.data) || request.resource.data.ttl in [300,3600,86400]) && (!('once' in request.resource.data) || request.resource.data.once == true);
