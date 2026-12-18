@@ -6,7 +6,10 @@
       "**/.*",
       "**/node_modules/**",
       "**/*.md",
-      "firestore.rules"
+      "firestore.rules",
+      "tests/**",
+      "**/*.log",
+      "firebase*.json"
     ],
     "headers": [
       {
