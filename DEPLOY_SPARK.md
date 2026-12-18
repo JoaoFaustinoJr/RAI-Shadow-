@@ -22,3 +22,7 @@ firebase deploy --only firestore:rules --project rai-shadow-d32b5 --config fireb
 firebase deploy --only hosting --project rai-shadow-d32b5 --config firebase.json
 ```
 Depois, abrir novamente os aparelhos e confirmar v4.9 na conversa. Teste com mensagem de 5 min: enviar, aguardar mais de 5 min sem destinatário visualizar, confirmar permanência, visualizar e contar 5 min, reabrir sem reinício, verificar exclusão. Repetir com mídia única e áudio. Não gerar chaves novas, desinstalar ou limpar dados do navegador. Se necessário, reverter o Hosting ao release anterior e as regras ao backup; não apagar históricos.
+
+
+## v4.10 — reações
+Na conversa, mantenha pressionada uma mensagem ou toque no botão ☺. Selecione uma das seis reações; toque na mesma novamente para remover. As reações são criptografadas com a chave já pareada, em campos independentes de cada participante, na própria mensagem. Não se aplicam a mídias de visualização única. Não alteram o prazo nem criam novos documentos. A sincronização usa a consulta existente. O limite do plano Spark continua: a exclusão física de mensagens temporárias ocorre na próxima sincronização de um cliente ativo, não por tarefa agendada.

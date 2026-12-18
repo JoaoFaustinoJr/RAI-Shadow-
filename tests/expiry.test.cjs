@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const code=html.slice(html.indexOf('let lastSnapshot="",refreshBusy=false;'),html.indexOf('async function refresh()'));
+const code=html.slice(html.indexOf('let lastSnapshot="",refreshBusy=false;'),html.indexOf('const REACTION_EMOJIS='));
 function setup(){
   let perf=0, calls=[],rect={top:0,left:0,bottom:50,right:100,height:50};
   const elem={hidden:true,getBoundingClientRect:()=>({top:0,left:0,bottom:200,right:100,height:200})};

@@ -1,7 +1,7 @@
 name: Shadow original Spark checks
 on:
   push:
-    branches: [shadow-v49-spark-original]
+    branches: [shadow-v49-spark-original, shadow-v410-spark-reactions]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: node --test tests/expiry.test.cjs
+      - run: node --test tests/expiry.test.cjs tests/reactions.test.cjs
       - run: npm install --prefix tests --no-audit --no-fund
       - run: npx --yes firebase-tools emulators:exec --only firestore --project demo-shadow-expiry "node --test tests/rules.test.cjs"
