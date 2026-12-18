@@ -6,7 +6,9 @@
       "**/.*",
       "**/node_modules/**",
       "**/*.md",
-      "firestore.rules"
+      "firestore.rules",
+      "functions/**",
+      "tests/**"
     ],
     "headers": [
       {
@@ -35,5 +37,9 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "codebase": "shadow-expiration"
   }
 }
