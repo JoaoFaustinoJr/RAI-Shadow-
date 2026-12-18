@@ -26,3 +26,6 @@ Depois, abrir novamente os aparelhos e confirmar v4.9 na conversa. Teste com men
 
 ## v4.10 — reações
 Na conversa, mantenha pressionada uma mensagem ou toque no botão ☺. Selecione uma das seis reações; toque na mesma novamente para remover. As reações são criptografadas com a chave já pareada, em campos independentes de cada participante, na própria mensagem. Não se aplicam a mídias de visualização única. Não alteram o prazo nem criam novos documentos. A sincronização usa a consulta existente. O limite do plano Spark continua: a exclusão física de mensagens temporárias ocorre na próxima sincronização de um cliente ativo, não por tarefa agendada.
+
+## v4.10.1 — mais emojis
+As seis reações iniciais permanecem; o botão Mais + oferece outras 24, carregadas ao expandir. A criptografia, campos, regras do Firestore, sincronização e expiração permanecem os mesmos. Para atualizar de v4.10, publique somente Hosting, no projeto `rai-shadow-d32b5` e site `shadowgoi`. Reabra ambos os aparelhos para que reconheçam as novas reações.

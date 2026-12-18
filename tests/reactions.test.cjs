@@ -54,3 +54,37 @@ test('concurrent actions are serialized for the same message',async()=>{
  const {x,s,k,d,calls}=await setup();await Promise.all([x.writeReaction(d,s,k,'👍',null),x.writeReaction(d,s,k,'❤️',null)]);
  assert.equal(calls.length,1);
 });
+
+test('all thirty unique reactions use the same existing ciphertext format and round-trip',async()=>{
+ const {x,s,k,d,calls}=await setup();const list=Array.from(vm.runInContext('REACTION_EMOJIS',x)),labels=Array.from(vm.runInContext('REACTION_LABELS',x));
+ assert.equal(list.length,30);assert.equal(new Set(list).size,30);assert.equal(labels.length,30);
+ assert.deepEqual(list.slice(0,6),['❤️','👍','😂','😮','😢','🙏']);assert.equal(vm.runInContext('REACTION_QUICK_COUNT',x),6);
+ for(const emoji of list){assert.equal(await x.writeReaction(d,s,k,emoji,null),true);const w=calls.at(-1).b.writes[0];const cipher=w.update.fields.reactionAdmin.stringValue;
+ assert.match(cipher,/^v1:[A-Za-z0-9+/]{16}:[A-Za-z0-9+/=]{24,180}$/);assert.ok(cipher.length<=200);assert.ok(!JSON.stringify(w).includes(emoji));
+ assert.deepEqual(Array.from(w.updateMask.fieldPaths),['reactionAdmin']);d.fields=w.update.fields;assert.equal(await x.readReaction(d,s.uid,k),emoji)}
+});
+test('expanded emoji can be removed using the existing reaction field',async()=>{
+ const {x,s,k,d,calls}=await setup();await x.writeReaction(d,s,k,'💋',null);d.fields=calls[0].b.writes[0].update.fields;
+ assert.equal(await x.readReaction(d,s.uid,k),'💋');assert.equal(await x.writeReaction(d,s,k,'💋','💋'),true);assert.equal(Object.keys(calls[1].b.writes[0].update.fields).length,0);
+});
+
+test('picker displays familiar six, expands lazily to 24 additional choices, and collapses when closed',async()=>{
+ class Element{
+  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attributes={};this.hidden=false;this.className='';this.isConnected=true}
+  append(...children){for(const c of children){c.parent=this;this.children.push(c)}}
+  setAttribute(k,v){this.attributes[k]=v}
+  get childElementCount(){return this.children.length}
+  get previousElementSibling(){return this.parent?.children[this.parent.children.indexOf(this)-1]}
+  querySelectorAll(q){const result=[];for(const c of this.children){if(q.startsWith('.')?c.className.split(' ').includes(q.slice(1)):c.tagName===q)result.push(c);result.push(...c.querySelectorAll(q))}return result}
+  querySelector(q){return this.querySelectorAll(q)[0]||null}
+  addEventListener(){}
+ }
+ const {x,s,k,d}=await setup();const el=new Element('article');x.document={createElement:tag=>new Element(tag),querySelectorAll:()=>el.querySelectorAll('.reactionPicker')};
+ await x.attachReactions(el,d,s,k);
+ const picker=el.querySelector('.reactionPicker'),more=picker.querySelector('.reactionMore'),extra=picker.querySelector('.reactionExtra');
+ assert.equal(picker.hidden,true);assert.equal(extra.hidden,true);assert.equal(extra.childElementCount,0);
+ el.querySelector('.reactionToggle').onclick();assert.equal(picker.hidden,false);
+ more.onclick();assert.equal(extra.hidden,false);assert.equal(extra.childElementCount,24);assert.equal(more.attributes['aria-expanded'],'true');
+ more.onclick();assert.equal(extra.hidden,true);more.onclick();assert.equal(extra.childElementCount,24);
+ x.showReactionPicker(null);assert.equal(picker.hidden,true);assert.equal(extra.hidden,true);assert.equal(more.attributes['aria-expanded'],'false');assert.equal(more.attributes['aria-label'],'Mostrar mais emojis');
+});

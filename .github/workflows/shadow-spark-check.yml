@@ -1,7 +1,7 @@
 name: Shadow original Spark checks
 on:
   push:
-    branches: [shadow-v49-spark-original, shadow-v410-spark-reactions]
+    branches: [shadow-v49-spark-original, shadow-v410-spark-reactions, shadow-v4101-spark-emojis]
 permissions:
   contents: read
 jobs:
