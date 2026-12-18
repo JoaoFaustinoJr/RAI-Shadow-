@@ -22,10 +22,25 @@ service cloud.firestore {
    allow list: if false;
   }
   match /shadow_messages/{id} {
+   function started() { return ('once' in resource.data && resource.data.once == true) ? 'openedAt' in resource.data : 'firstViewedAt' in resource.data; }
+   function readStart() { return ('once' in resource.data && resource.data.once == true) ? resource.data.openedAt : resource.data.firstViewedAt; }
+   function timed() { return 'ttl' in resource.data && resource.data.ttl in [300,3600,86400]; }
+   function expired() { return timed() && started() && request.time >= readStart() + duration.value(resource.data.ttl, 's'); }
+   function setExpiry() { return timed() && started() && !('expiresAt' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expiresAt']) && request.resource.data.expiresAt == readStart() + duration.value(resource.data.ttl, 's'); }
+   function receipt() {
+    return !('once' in resource.data) && (
+      (!('readAt' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']) && request.resource.data.readAt == request.time) ||
+      (timed() && !('firstViewedAt' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','firstViewedAt']) && request.resource.data.firstViewedAt == request.time &&
+       (('readAt' in resource.data && request.resource.data.readAt == resource.data.readAt) || (!('readAt' in resource.data) && request.resource.data.readAt == request.time)))
+    );
+   }
+   function owner() { return admin() || resource.data.sender == request.auth.uid; }
+   function manualIntent() { return owner() && timed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleteRequestedAt']) && request.resource.data.deleteRequestedAt == request.time; }
+   function manualAllowed() { return owner() && (!timed() || ('deleteRequestedAt' in resource.data && request.time < resource.data.deleteRequestedAt + duration.value(1,'m'))); }
    allow read: if authorized();
    allow create: if authorized() && request.resource.data.keys().hasOnly(['sender','text','createdAt','ttl','once']) && request.resource.data.sender == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 800000 && request.resource.data.createdAt == request.time && (!('ttl' in request.resource.data) || request.resource.data.ttl in [300,3600,86400]) && (!('once' in request.resource.data) || request.resource.data.once == true);
-   allow delete: if authorized() && (admin() || resource.data.sender == request.auth.uid || ('once' in resource.data && resource.data.once == true) || ('ttl' in resource.data && request.time >= resource.data.createdAt + duration.value(resource.data.ttl, 's')));
-   allow update: if authorized() && resource.data.sender != request.auth.uid && ((!('once' in resource.data) && !('readAt' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']) && request.resource.data.readAt == request.time) || ('once' in resource.data && resource.data.once == true && !('openedAt' in resource.data) && resource.data.text.size() > 0 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','openedAt']) && request.resource.data.text == '' && request.resource.data.openedAt == request.time && (!('ttl' in resource.data) || request.time < resource.data.createdAt + duration.value(resource.data.ttl, 's'))));
+   allow delete: if authorized() && (manualAllowed() || ('once' in resource.data && resource.data.once == true && 'openedAt' in resource.data) || expired());
+   allow update: if authorized() && (setExpiry() || manualIntent() || (resource.data.sender != request.auth.uid && (receipt() || ('once' in resource.data && resource.data.once == true && !('openedAt' in resource.data) && resource.data.text.size() > 0 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','openedAt']) && request.resource.data.text == '' && request.resource.data.openedAt == request.time))));
   }
  }
 }

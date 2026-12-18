@@ -1,0 +1,24 @@
+name: Shadow expiry checks
+on:
+  push:
+    branches: [shadow-expiry-first-read]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-and-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: node --test tests/expiry.test.cjs
+      - run: npm install --prefix tests --no-audit --no-fund
+      - run: npx --yes firebase-tools emulators:exec --only firestore --project demo-shadow-expiry "node --test tests/rules.test.cjs"
